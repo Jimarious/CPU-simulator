@@ -161,7 +161,7 @@ void Pipeline::IF() {
                 && gshare->predict(instruction_array[0][lane].instruction_address & 0xFFF,
                 instruction_array[0][lane].br_dir) != instruction_array[0][lane].br_dir)) {
                     mispred_br_count++;
-                    instruction_array[0][lane].br_dir |= 2; // 10 indicates misprediction for MEM
+                    instruction_array[0][lane].br_dir |= 2; // 0b10 indicates misprediction for MEM
                     flush = true;
                 }
             }
@@ -196,6 +196,7 @@ void Pipeline::print_stats() {
         for (int core_idx=0; core_idx<2; core_idx++) {
             // TD: print stuff
         }
+        // TD: Fix up the cases a little so that you dont repeat stuff
     } else {
         cout << left << setw(22) << "LAB2_NUM_INST" << ":"
         << right << setw(22) << instruction_count << "\n";
@@ -214,6 +215,12 @@ void Pipeline::print_stats() {
     }
 
     return;
+}
+
+Pipeline_stats Pipeline::get_stats() {
+    return {
+        // TD: Return whatever
+    };
 }
 
 int parse_number_arg(char *argv[], int &arg_idx, int argc, int left_bound, int right_bound) {

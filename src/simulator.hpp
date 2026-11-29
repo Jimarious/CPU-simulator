@@ -4,6 +4,8 @@
 class Simulator {
 public:
     Simulator(int argc, char *argv[]);
+    void run();
+    void print_stats();
 
 private:
     std::array<std::optional<Pipeline>, 2> cores;

@@ -50,3 +50,5 @@ def test_pipeline(
     assert float(get_stat("LAB2_CPI")) == pytest.approx(expected_cpi, abs=0.001)
     assert int(get_stat("LAB2_BPRED_BRANCHES")) == expected_branches
     assert int(get_stat("LAB2_BPRED_MISPRED")) == expected_mispred
+# TD: Make this test check stats in the presence of two cores and run it first
+# TD: Use IPC instead of CPI and make the prints match the tests.

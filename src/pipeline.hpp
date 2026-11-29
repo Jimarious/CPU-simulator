@@ -4,12 +4,20 @@
 #include <optional>
 #include <boost/iostreams/filtering_stream.hpp>
 
+struct Pipeline_stats {
+    /* TD: eg and whatever else   uint64_t instructions;
+    uint64_t cycles;
+    uint64_t branches;
+    uint64_t mispredictions;*/
+};
+
 class Pipeline {
 public:
     Pipeline (int argc, char *argv[]);
     boost::iostreams::filtering_istream trace_file;
     void run();
     void print_stats();
+    Pipeline_stats get_stats();
 
 private:
     int PIPE_WIDTH = 1;

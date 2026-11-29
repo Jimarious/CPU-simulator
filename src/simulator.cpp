@@ -8,8 +8,6 @@ using namespace std;
 
 int main(int argc, char *argv[]) {
     Pipeline pipeline(argc, argv);
-    pipeline.run();
-    pipeline.print_stats();
 }
 
 Simulator::Simulator(int argc, char *argv[]) {
@@ -28,4 +26,19 @@ Simulator::Simulator(int argc, char *argv[]) {
     if (!num_traces) {
         throw runtime_error("No trace file provided\n");
     }
+}
+
+void Simulator::run() {
+    for (int core_idx = 0; core_idx < num_traces; core_idx++) {
+        cores[core_idx]->run();
+        cores[core_idx]->run();
+    }
+}
+
+void Simulator::print_stats() {
+    for (int core_idx = 0; core_idx < num_traces; core_idx++) {
+        cores[core_idx]->print_stats();
+        cores[core_idx]->print_stats();
+    }
+    
 }
