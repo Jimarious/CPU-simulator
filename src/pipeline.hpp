@@ -15,8 +15,9 @@ class Pipeline {
 public:
     Pipeline (int argc, char *argv[]);
     boost::iostreams::filtering_istream trace_file;
-    void run();
-    void print_stats();
+    bool done = false;
+    void cycle();
+    void print_stats(); // TD: Remove this and only use get_stats for everything
     Pipeline_stats get_stats();
 
 private:
@@ -25,7 +26,6 @@ private:
     bool FWD_EXE = false, FWD_MEM = false;
     int min_stalled_lane;
     bool flush = false;
-    bool end = false;
     std::vector<Instruction> instruction_array[5];
     std::optional<Gshare> gshare;
     std::optional<bool> enable_L1_cache;

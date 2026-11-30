@@ -118,28 +118,29 @@ void Pipeline::update_stall_for_cc(int lane_young) {
     }
 }
 
-void Pipeline::run() { // stalls are one stage earlier so that only IF needs sort
-    while (1) {
-        instruction_array[4] = instruction_array[3];
-        instruction_array[3] = instruction_array[2];
-        instruction_array[2] = instruction_array[1];
-        for (int lane=0; lane<min_stalled_lane; lane++) {
-            instruction_array[1][lane] = instruction_array[0][lane];
-        }
-        for (int lane=min_stalled_lane; lane<PIPE_WIDTH; lane++) {
-            instruction_array[1][lane] = Instruction{};
-        }
-        IF();
-        if (end && ranges::all_of(instruction_array, [](vector<Instruction> stage){
-            return ranges::all_of(stage, [](Instruction instruction){
-                return instruction.opcode == NOP;
-            });
-        })) return;
-        ID();
-        MEM();
-
-        cycle_count++;
+void Pipeline::cycle() { // stalls are one stage earlier so that only IF needs sort
+    instruction_array[4] = instruction_array[3];
+    instruction_array[3] = instruction_array[2];
+    instruction_array[2] = instruction_array[1];
+    for (int lane=0; lane<min_stalled_lane; lane++) {
+        instruction_array[1][lane] = instruction_array[0][lane];
     }
+    for (int lane=min_stalled_lane; lane<PIPE_WIDTH; lane++) {
+        instruction_array[1][lane] = Instruction{};
+    }
+    IF();
+    if (ranges::all_of(instruction_array, [](vector<Instruction> stage){
+        return ranges::all_of(stage, [](Instruction instruction){
+            return instruction.opcode == NOP;
+        });
+    })) {
+        done = true;
+        return;
+    }
+    ID();
+    MEM();
+
+    cycle_count++;
 }
 
 void Pipeline::IF() {
@@ -147,12 +148,9 @@ void Pipeline::IF() {
         instruction_array[0][lane] = instruction_array[0][min_stalled_lane+lane];
     }
     for (int lane=PIPE_WIDTH-min_stalled_lane; lane<PIPE_WIDTH; lane++) {
-        if (end || flush) {
+        if (!trace_file.read(reinterpret_cast<char*>(&instruction_array[0][lane]),
+        sizeof(Instruction) || flush)) {
             instruction_array[0][lane] = Instruction{};
-        } else if (!trace_file.read(reinterpret_cast<char*>(&instruction_array[0][lane]),
-        sizeof(Instruction))) {
-            instruction_array[0][lane] = Instruction{};
-            end = true;
         } else {
             instruction_count++;
             if (instruction_array[0][lane].opcode == OP_CBR) {

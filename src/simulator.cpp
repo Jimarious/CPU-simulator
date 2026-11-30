@@ -13,7 +13,7 @@ int main(int argc, char *argv[]) {
 Simulator::Simulator(int argc, char *argv[]) {
     for (int arg_idx = 1; arg_idx < argc; arg_idx++) {
         if (std::filesystem::is_regular_file(argv[arg_idx])) {
-            if (num_traces >= 2) 
+            if (num_traces > 1) 
                 throw runtime_error("Too many trace files, max number of cores is 2\n");
             boost::iostreams::file_source trace_file_gz(argv[arg_idx], ios::binary);
             if(!trace_file_gz.is_open()) {
@@ -29,9 +29,14 @@ Simulator::Simulator(int argc, char *argv[]) {
 }
 
 void Simulator::run() {
-    for (int core_idx = 0; core_idx < num_traces; core_idx++) {
-        cores[core_idx]->run();
-        cores[core_idx]->run();
+    int done_cores;
+    while (done_cores != num_traces) {
+        done_cores = 0;
+        for (int core_idx = 0; core_idx < num_traces; core_idx++)
+            if (!cores[core_idx]->done)
+                cores[core_idx]->cycle();
+            else
+                done_cores++;
     }
 }
 
