@@ -9,6 +9,7 @@ struct Pipeline_stats {
     uint64_t cycles;
     uint64_t branches;
     uint64_t mispredictions;*/
+    bool sim_cache;
 };
 
 class Pipeline {
@@ -17,7 +18,6 @@ public:
     boost::iostreams::filtering_istream trace_file;
     bool done = false;
     void cycle();
-    void print_stats(); // TD: Remove this and only use get_stats for everything
     Pipeline_stats get_stats();
 
 private:
@@ -28,7 +28,6 @@ private:
     bool flush = false;
     std::vector<Instruction> instruction_array[5];
     std::optional<Gshare> gshare;
-    std::optional<bool> enable_L1_cache;
     std::optional<Cache> L1_cache;
 
     int instruction_count = 0;

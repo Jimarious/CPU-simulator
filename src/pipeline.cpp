@@ -1,10 +1,8 @@
 #include "pipeline.hpp"
-#include <iostream>
-#include <fstream>
+#include "cache.hpp"
 #include <charconv>
 #include <cstring>
 #include <algorithm>
-#include <iomanip>
 #include <filesystem>
 
 using namespace std;
@@ -19,26 +17,17 @@ Pipeline::Pipeline(int argc, char *argv[]) {
             FWD_EXE = true;
         } else if (!strcmp(argv[arg_idx], "-enablememfwd")) {
             FWD_MEM = true;
-        } else if (!strcmp(argv[arg_idx], "-simcache")) {
-            enable_L1_cache = true;
-        } else if (!strcmp(argv[arg_idx], "-totalblocks")) {
-            L1_cache->totalblocks = parse_number_arg(argv, arg_idx, argc, 1, UINT32_MAX);
-            enable_L1_cache = true;
-        } else if (!strcmp(argv[arg_idx], "-associativity")) {
-            L1_cache->associativity = parse_number_arg(argv, arg_idx, argc, 1, 16);
-            enable_L1_cache = true;
-        } else if (!strcmp(argv[arg_idx], "-blocksize")) {
-            L1_cache->blocksize = parse_number_arg(argv, arg_idx, argc, 1, 1024);
-            enable_L1_cache = true;
-        } else if (!strcmp(argv[arg_idx], "-evictionpolicy")) {
-            L1_cache->totalblocks = parse_number_arg(argv, arg_idx, argc, 0, 2);
-            enable_L1_cache = true;
+        } else if (!strcmp(argv[arg_idx], "-simcache")
+        || !strcmp(argv[arg_idx], "-totalblocks")
+        || !strcmp(argv[arg_idx], "-associativity")
+        || !strcmp(argv[arg_idx], "-blocksize")
+        || !strcmp(argv[arg_idx], "-evictionpolicy")) {
+            L1_cache.emplace(argc, argv);
         } else if (!std::filesystem::is_regular_file(argv[arg_idx])) {
             throw runtime_error(string("Invalid argument or non existing file: \"")
             + argv[arg_idx] + "\"\n");
         }
     }
-    if (enable_L1_cache) L1_cache.emplace();
     for (int i=0; i<5; i++)  instruction_array[i].resize(PIPE_WIDTH);
     min_stalled_lane = PIPE_WIDTH;
 }
@@ -187,37 +176,13 @@ void Pipeline:: MEM() {
             break;
         }
     }
-}
 
-void Pipeline::print_stats() {
-    if (L1_cache.has_value()) {
-        for (int core_idx=0; core_idx<2; core_idx++) {
-            // TD: print stuff
-        }
-        // TD: Fix up the cases a little so that you dont repeat stuff
-    } else {
-        cout << left << setw(22) << "LAB2_NUM_INST" << ":"
-        << right << setw(22) << instruction_count << "\n";
-        cout << left << setw(22) << "LAB2_NUM_CYCLES" << ":"
-        << right << setw(22) << cycle_count << "\n";
-        cout << left << setw(22) << "LAB2_CPI" << ":"
-        << right << setw(22)
-        << static_cast<float>(cycle_count)/instruction_count << "\n";
-        cout << left << setw(22) << "LAB2_BPRED_BRANCHES" << ":"
-        << right << setw(22) << total_br_count << "\n";
-        cout << left << setw(22) << "LAB2_BPRED_MISPRED" << ":"
-        << right << setw(22) << mispred_br_count << "\n";
-
-        cout << left << setw(26) << "CYCLES" << ":"
-        << right << setw(22) << cycle_count << "\n";
-    }
-
-    return;
 }
 
 Pipeline_stats Pipeline::get_stats() {
     return {
         // TD: Return whatever
+        L1_cache.has_value(),
     };
 }
 

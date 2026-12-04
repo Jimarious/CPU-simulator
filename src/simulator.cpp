@@ -3,11 +3,12 @@
 #include <boost/iostreams/filter/gzip.hpp>
 #include <boost/iostreams/device/file.hpp>
 #include <filesystem>
+#include <iostream>
 
 using namespace std;
 
 int main(int argc, char *argv[]) {
-    Pipeline pipeline(argc, argv);
+    Simulator simulator(argc, argv);
 }
 
 Simulator::Simulator(int argc, char *argv[]) {
@@ -19,6 +20,7 @@ Simulator::Simulator(int argc, char *argv[]) {
             if(!trace_file_gz.is_open()) {
                 throw runtime_error(string("Problem opening: \"") + argv[arg_idx] + "\"\n");
             }
+            cores[num_traces].emplace(argc, argv);
             cores[num_traces]->trace_file.push(boost::iostreams::gzip_decompressor());
             cores[num_traces]->trace_file.push(trace_file_gz);
         }
@@ -41,9 +43,28 @@ void Simulator::run() {
 }
 
 void Simulator::print_stats() {
+    Pipeline_stats pipeline_stats;
     for (int core_idx = 0; core_idx < num_traces; core_idx++) {
-        cores[core_idx]->print_stats();
-        cores[core_idx]->print_stats();
+        pipeline_stats = cores[core_idx]->get_stats();
+        string core_label = "CORE_" + to_string(core_idx);
+        cout << left << setw(22) << core_label + "_INST" << ":"
+        << right << setw(22) << pipeline_stats.instruction_count << "\n";
+        cout << left << setw(22) << core_label + "_CYCLES" << ":"
+        << right << setw(22) << pipeline_stats.cycle_count << "\n";
+        cout << left << setw(22) << core_label + "_IPC" << ":"
+        << right << setw(22)
+        << static_cast<float>(pipeline_stats.instruction_count)/pipeline_stats.cycle_count << "\n";
+        if (pipeline_stats.sim_cache) {
+            // TD: Update the memsys stats here with +=
+            // TD: Thinking about creating a memsys module so that it can keep these stats so that caches do not have to hold memsys stats as well
+            
+        } else { 
+            cout << left << setw(22) << "LAB2_BPRED_BRANCHES" << ":"
+            << right << setw(22) << pipeline_stats.total_br_count << "\n";
+            cout << left << setw(22) << "LAB2_BPRED_MISPRED" << ":"
+            << right << setw(22) << pipeline_stats.mispred_br_count << "\n";
+        }
     }
-    
+    cout << left << setw()
+    // TD: Print the global stats here
 }

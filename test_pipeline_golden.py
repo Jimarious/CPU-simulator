@@ -45,10 +45,10 @@ def test_pipeline(
         assert match is not None, f"Missing {name} in simulator output"
         return match.group(1)
 
-    assert int(get_stat("CORE_0_INST")) == expected_inst
-    assert int(get_stat("CORE_0_CYCLES")) == expected_cycles
-    assert float(get_stat("LAB2_CPI")) == pytest.approx(expected_cpi, abs=0.001)
-    assert int(get_stat("LAB2_BPRED_BRANCHES")) == expected_branches
-    assert int(get_stat("LAB2_BPRED_MISPRED")) == expected_mispred
+    assert int(get_stat("INST")) == expected_inst
+    assert int(get_stat("CYCLES")) == expected_cycles
+    assert float(get_stat("CPI")) == pytest.approx(expected_cpi, abs=0.001)
+    assert int(get_stat("BPRED_BRANCHES")) == expected_branches
+    assert int(get_stat("BPRED_MISPRED")) == expected_mispred
 # TD: Make this test check stats in the presence of two cores and run it first
 # TD: Use IPC instead of CPI and make the prints match the tests.
