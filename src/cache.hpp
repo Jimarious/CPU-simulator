@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "pipeline.hpp"
 
 struct Cache_Block{
     friend class Pipeline; // TD: I am setting this we will see if I will be able to actually access from PL
@@ -11,7 +12,8 @@ struct Cache_Block{
 };
 
 class Cache {
-    Cache(int argc, char *argv[]);
+    public:
+        Cache(int argc, char *argv[]);
 
     private:
         std::vector<std::vector<Cache_Block>> blocks;

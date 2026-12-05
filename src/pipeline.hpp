@@ -9,8 +9,13 @@ struct Pipeline_stats {
     uint64_t cycles;
     uint64_t branches;
     uint64_t mispredictions;*/
+    int instruction_count;
+    int cycle_count;
+    int total_br_count;
+    int mispred_br_count;
     bool sim_cache;
 };
+
 
 class Pipeline {
 public:
@@ -43,3 +48,5 @@ private:
     void update_stall_for_rs2(int lane_young);
     void update_stall_for_cc(int lane_young);
 };
+
+int parse_number_arg(char *argv[], int &arg_idx, int argc, int left_bound, int right_bound);

@@ -4,6 +4,7 @@
 #include <boost/iostreams/device/file.hpp>
 #include <filesystem>
 #include <iostream>
+#include "helper.hpp"
 
 using namespace std;
 
