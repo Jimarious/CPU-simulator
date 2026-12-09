@@ -17,11 +17,8 @@ Pipeline::Pipeline(int argc, char *argv[]) {
             FWD_EXE = true;
         } else if (!strcmp(argv[arg_idx], "-enablememfwd")) {
             FWD_MEM = true;
-        } else if (!strcmp(argv[arg_idx], "-simcache")
-        || !strcmp(argv[arg_idx], "-totalblocks")
-        || !strcmp(argv[arg_idx], "-associativity")
-        || !strcmp(argv[arg_idx], "-blocksize")
-        || !strcmp(argv[arg_idx], "-evictionpolicy")) {
+        } else if (!strcmp(argv[arg_idx], "-mode")) {
+            // TD: right now mode signal cache simulation, add more options late
             L1_cache.emplace(argc, argv);
         } else if (!std::filesystem::is_regular_file(argv[arg_idx])) {
             throw runtime_error(string("Invalid argument or non existing file: \"")

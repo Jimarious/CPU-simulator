@@ -4,7 +4,6 @@
 #include <boost/iostreams/device/file.hpp>
 #include <filesystem>
 #include <iostream>
-#include "helper.hpp"
 
 using namespace std;
 
@@ -66,6 +65,8 @@ void Simulator::print_stats() {
             << right << setw(22) << pipeline_stats.mispred_br_count << "\n";
         }
     }
-    cout << left << setw()
     // TD: Print the global stats here
+    if (pipeline_stats.sim_cache) {
+        cout << left << setw()   
+    }
 }

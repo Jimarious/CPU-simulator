@@ -33,7 +33,7 @@ private:
     bool flush = false;
     std::vector<Instruction> instruction_array[5];
     std::optional<Gshare> gshare;
-    std::optional<Cache> L1_cache;
+    std::optional<Cache> L1_Dcache;
 
     int instruction_count = 0;
     int cycle_count = 0;
