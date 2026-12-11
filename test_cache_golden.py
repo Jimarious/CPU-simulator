@@ -1,16 +1,106 @@
 import pytest
 import subprocess
-from test_pipeline_golden import get_stat
 
-@pytest.mark.parametrize("mode", "traces", "expected_inst", [
+# TD: Make it using checkcase here as well
+
+expected_names_dict = { "CYCLES" : (),
+    "CORE_0": ("INST", "CYCLES", "IPC"),
+    "MEMSYS": (("IFETCH", "LOAD", "STORE"),
+        ("ACCESS", "AVGDELAY")),
+    "DCACHE": ((("READ", "WRITE"),
+        ("ACCESS", "MISS", "MISS_PERC")),
+        "DIRTY_EVICTS")
+}
+@pytest.mark.parametrize("mode", "traces", "expected_values", [
     (1, ["bzip2.mtr.gz"], 100000000)
 ])
-def test_cache(mode, traces, expected_inst):
+def test_cache(mode, traces, expected_values):
+    expected_names = ["_".join(expected_names)
+        for ]
     # TD: May use command later to += other arguments
     command = "./build/bin/simulator" + "mode" + mode + " ".join("trace/" + trace for trace in traces);
     result = subprocess.run(command, capture_output=True, timeout=1000, text=True);
-    assert get_stat(result, "INST") == expected_inst
-    # TD: Take care of the rest of the stats
+    for name in expected_names:
+        match = re.search(rf"{name}\s*:\s*([\d.]+)", result.stdout, re.IGNORECASE)
+        if "." in match.group(1):
+            assert float(match.group(1)) == pytest.approx(expected_stats[name], abs=0.001)
+        else:
+            assert int(match.group(1)) == expected_stats[name]
+
+import pytest
+import subprocess
+import re
+
+
+def get_stat(result, name):
+    match = re.search(
+        rf"(?m)^\s*{re.escape(name)}\s*:\s*([\d.]+)\s*$",
+        result.stdout
+    )
+    assert match is not None, f"Missing statistic: {name}"
+
+    value = match.group(1)
+    return float(value) if "." in value else int(value)
+
+
+@pytest.mark.parametrize("mode, traces, expected_stats", [
+    (
+        1,
+        ["bzip2.mtr.gz"],
+        {
+            "CYCLES": 100000001,
+
+            "CORE_0_INST": 100000000,
+            "CORE_0_CYCLES": 100000000,
+            "CORE_0_IPC": 1.000,
+
+            "MEMSYS_IFETCH_ACCESS": 100000000,
+            "MEMSYS_LOAD_ACCESS": 39627441,
+            "MEMSYS_STORE_ACCESS": 15885877,
+
+            "MEMSYS_IFETCH_AVGDELAY": 0.000,
+            "MEMSYS_LOAD_AVGDELAY": 0.000,
+            "MEMSYS_STORE_AVGDELAY": 0.000,
+
+            "DCACHE_READ_ACCESS": 39627441,
+            "DCACHE_WRITE_ACCESS": 15885877,
+
+            "DCACHE_READ_MISS": 655444,
+            "DCACHE_WRITE_MISS": 218653,
+
+            "DCACHE_READ_MISS_PERC": 1.654,
+            "DCACHE_WRITE_MISS_PERC": 1.376,
+
+            "DCACHE_DIRTY_EVICTS": 325242,
+        }
+    ),
+])
+def test_cache(mode, traces, expected_stats):
+    command = [
+        "./build/bin/simulator",
+        "-mode", str(mode),
+        *(f"trace/{trace}" for trace in traces),
+    ]
+
+    result = subprocess.run(
+        command,
+        capture_output=True,
+        timeout=1000,
+        text=True,
+        check=True,
+    )
+
+    for name, expected in expected_stats.items():
+        actual = get_stat(result, name)
+
+        if isinstance(expected, float):
+            assert actual == pytest.approx(expected, abs=0.001), (
+                f"{name}: expected {expected}, got {actual}"
+            )
+        else:
+            assert actual == expected, (
+                f"{name}: expected {expected}, got {actual}"
+            )
 '''
 # Part A
 ../src/sim -mode 1 ../traces/bzip2.mtr.gz
