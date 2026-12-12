@@ -1,5 +1,6 @@
 import pytest
 import subprocess
+from itertools import product
 
 # TD: Make it using checkcase here as well
 
@@ -9,14 +10,18 @@ expected_names_dict = { "CYCLES" : (),
         ("ACCESS", "AVGDELAY")),
     "DCACHE": ((("READ", "WRITE"),
         ("ACCESS", "MISS", "MISS_PERC")),
-        "DIRTY_EVICTS")
+        (("DIRTY_EVICTS",),))
 }
 @pytest.mark.parametrize("mode", "traces", "expected_values", [
     (1, ["bzip2.mtr.gz"], 100000000)
 ])
 def test_cache(mode, traces, expected_values):
-    expected_names = ["_".join(expected_names)
-        for ]
+    expected_names = ["_".join(prefix, *suffix)
+        for prefix, groups in expected_names_dict.items()
+        for group in groups
+        for suffix in product(*group)
+    ]
+    expected_stats = dict(zip(expected_names, expected_values))
     # TD: May use command later to += other arguments
     command = "./build/bin/simulator" + "mode" + mode + " ".join("trace/" + trace for trace in traces);
     result = subprocess.run(command, capture_output=True, timeout=1000, text=True);
